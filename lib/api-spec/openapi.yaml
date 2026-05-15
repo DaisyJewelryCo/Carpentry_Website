@@ -1,0 +1,1545 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: NH Sealcoat platform API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: leads
+    description: Lead management
+  - name: quotes
+    description: Quote management
+  - name: appointments
+    description: Appointment scheduling
+  - name: jobs
+    description: Job management
+  - name: services
+    description: Service catalog
+  - name: availability
+    description: Availability slots
+  - name: dashboard
+    description: Dashboard summaries
+  - name: messages
+    description: Chat messages
+  - name: employees
+    description: Employee management
+  - name: time-entries
+    description: Time clock and hour tracking
+  - name: job-assignments
+    description: Job to employee assignments
+  - name: equipment
+    description: Equipment tracking
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  # ── LEADS ──────────────────────────────────────────────────────────────────
+  /leads:
+    get:
+      operationId: listLeads
+      tags: [leads]
+      summary: List all leads
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of leads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lead"
+    post:
+      operationId: createLead
+      tags: [leads]
+      summary: Create a new lead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLeadBody"
+      responses:
+        "201":
+          description: Created lead
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+
+  /leads/{id}:
+    get:
+      operationId: getLead
+      tags: [leads]
+      summary: Get a lead by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lead
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+    patch:
+      operationId: updateLead
+      tags: [leads]
+      summary: Update a lead
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLeadBody"
+      responses:
+        "200":
+          description: Updated lead
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+
+  # ── QUOTES ─────────────────────────────────────────────────────────────────
+  /quotes:
+    get:
+      operationId: listQuotes
+      tags: [quotes]
+      summary: List all quotes
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: leadId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of quotes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Quote"
+    post:
+      operationId: createQuote
+      tags: [quotes]
+      summary: Create a new quote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateQuoteBody"
+      responses:
+        "201":
+          description: Created quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+
+  /quotes/{id}:
+    get:
+      operationId: getQuote
+      tags: [quotes]
+      summary: Get a quote by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+    patch:
+      operationId: updateQuote
+      tags: [quotes]
+      summary: Update a quote
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateQuoteBody"
+      responses:
+        "200":
+          description: Updated quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+
+  /quotes/calculate:
+    post:
+      operationId: calculateQuote
+      tags: [quotes]
+      summary: Calculate an instant quote estimate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuoteCalculateBody"
+      responses:
+        "200":
+          description: Quote estimate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuoteEstimate"
+
+  # ── APPOINTMENTS ───────────────────────────────────────────────────────────
+  /appointments:
+    get:
+      operationId: listAppointments
+      tags: [appointments]
+      summary: List all appointments
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: date
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Appointment"
+    post:
+      operationId: createAppointment
+      tags: [appointments]
+      summary: Book an appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAppointmentBody"
+      responses:
+        "201":
+          description: Created appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+
+  /appointments/{id}:
+    get:
+      operationId: getAppointment
+      tags: [appointments]
+      summary: Get an appointment by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+    patch:
+      operationId: updateAppointment
+      tags: [appointments]
+      summary: Update an appointment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAppointmentBody"
+      responses:
+        "200":
+          description: Updated appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+
+  /availability:
+    get:
+      operationId: getAvailability
+      tags: [availability]
+      summary: Get available time slots for a date range
+      parameters:
+        - name: startDate
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: endDate
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: serviceType
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Available slots
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AvailabilitySlot"
+
+  # ── JOBS ───────────────────────────────────────────────────────────────────
+  /jobs:
+    get:
+      operationId: listJobs
+      tags: [jobs]
+      summary: List all jobs
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: assignedTo
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Job"
+    post:
+      operationId: createJob
+      tags: [jobs]
+      summary: Create a new job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateJobBody"
+      responses:
+        "201":
+          description: Created job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+
+  /jobs/{id}:
+    get:
+      operationId: getJob
+      tags: [jobs]
+      summary: Get a job by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+    patch:
+      operationId: updateJob
+      tags: [jobs]
+      summary: Update a job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateJobBody"
+      responses:
+        "200":
+          description: Updated job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+
+  # ── SERVICES ───────────────────────────────────────────────────────────────
+  /services:
+    get:
+      operationId: listServices
+      tags: [services]
+      summary: List available services
+      responses:
+        "200":
+          description: List of services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Service"
+
+  # ── MESSAGES ───────────────────────────────────────────────────────────────
+  /messages:
+    get:
+      operationId: listMessages
+      tags: [messages]
+      summary: List chat messages/conversations
+      parameters:
+        - name: leadId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+    post:
+      operationId: createMessage
+      tags: [messages]
+      summary: Send a chat message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMessageBody"
+      responses:
+        "201":
+          description: Created message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  # ── DASHBOARD ──────────────────────────────────────────────────────────────
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent activity feed
+      responses:
+        "200":
+          description: Recent activity items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /dashboard/revenue-by-service:
+    get:
+      operationId: getRevenueByService
+      tags: [dashboard]
+      summary: Get revenue breakdown by service type
+      responses:
+        "200":
+          description: Revenue by service
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RevenueByService"
+
+  # ── EMPLOYEES ──────────────────────────────────────────────────────────────
+  /employees:
+    get:
+      operationId: listEmployees
+      tags: [employees]
+      summary: List all employees
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: role
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of employees
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Employee"
+    post:
+      operationId: createEmployee
+      tags: [employees]
+      summary: Create a new employee
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEmployeeBody"
+      responses:
+        "201":
+          description: Created employee
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+
+  /employees/{id}:
+    get:
+      operationId: getEmployee
+      tags: [employees]
+      summary: Get an employee by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Employee
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+    patch:
+      operationId: updateEmployee
+      tags: [employees]
+      summary: Update an employee
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEmployeeBody"
+      responses:
+        "200":
+          description: Updated employee
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+    delete:
+      operationId: deleteEmployee
+      tags: [employees]
+      summary: Delete an employee
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── TIME ENTRIES ────────────────────────────────────────────────────────────
+  /time-entries:
+    get:
+      operationId: listTimeEntries
+      tags: [time-entries]
+      summary: List time entries
+      parameters:
+        - name: employeeId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: weekStart
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of time entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TimeEntry"
+
+  /time-entries/clock-in:
+    post:
+      operationId: clockIn
+      tags: [time-entries]
+      summary: Clock in an employee
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClockInBody"
+      responses:
+        "201":
+          description: Time entry created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimeEntry"
+
+  /time-entries/{id}/clock-out:
+    post:
+      operationId: clockOut
+      tags: [time-entries]
+      summary: Clock out an employee
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClockOutBody"
+      responses:
+        "200":
+          description: Updated time entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimeEntry"
+
+  /time-entries/summary:
+    get:
+      operationId: getWeeklySummary
+      tags: [time-entries]
+      summary: Get weekly hours summary for an employee
+      parameters:
+        - name: employeeId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: weekStart
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Weekly summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeeklySummary"
+
+  # ── JOB ASSIGNMENTS ─────────────────────────────────────────────────────────
+  /job-assignments:
+    get:
+      operationId: listJobAssignments
+      tags: [job-assignments]
+      summary: List job assignments
+      parameters:
+        - name: jobId
+          in: query
+          schema:
+            type: integer
+        - name: employeeId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of job assignments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JobAssignment"
+    post:
+      operationId: createJobAssignment
+      tags: [job-assignments]
+      summary: Assign an employee to a job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateJobAssignmentBody"
+      responses:
+        "201":
+          description: Created assignment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobAssignment"
+
+  /job-assignments/{id}:
+    delete:
+      operationId: deleteJobAssignment
+      tags: [job-assignments]
+      summary: Remove a job assignment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── EQUIPMENT ───────────────────────────────────────────────────────────────
+  /equipment:
+    get:
+      operationId: listEquipment
+      tags: [equipment]
+      summary: List all equipment
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of equipment
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EquipmentItem"
+    post:
+      operationId: createEquipment
+      tags: [equipment]
+      summary: Add equipment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEquipmentBody"
+      responses:
+        "201":
+          description: Created equipment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EquipmentItem"
+
+  /equipment/{id}:
+    patch:
+      operationId: updateEquipment
+      tags: [equipment]
+      summary: Update equipment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEquipmentBody"
+      responses:
+        "200":
+          description: Updated equipment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EquipmentItem"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    # ── LEAD ─────────────────────────────────────────────────────────────────
+    Lead:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        serviceInterest:
+          type: string
+        status:
+          type: string
+          enum: [new, contacted, quoted, booked, closed, lost]
+        source:
+          type: string
+        notes:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, name, email, phone, address, city, serviceInterest, status, source, createdAt, updatedAt]
+
+    CreateLeadBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        serviceInterest:
+          type: string
+        source:
+          type: string
+        notes:
+          type: string
+      required: [name, email, phone, address, city, serviceInterest]
+
+    UpdateLeadBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        serviceInterest:
+          type: string
+        status:
+          type: string
+          enum: [new, contacted, quoted, booked, closed, lost]
+        notes:
+          type: string
+
+    # ── QUOTE ────────────────────────────────────────────────────────────────
+    Quote:
+      type: object
+      properties:
+        id:
+          type: integer
+        leadId:
+          type: integer
+        leadName:
+          type: string
+        serviceType:
+          type: string
+        squareFootage:
+          type: number
+        basePrice:
+          type: number
+        crackSealingAddon:
+          type: number
+        travelFee:
+          type: number
+        totalPrice:
+          type: number
+        status:
+          type: string
+          enum: [draft, sent, approved, rejected, converted]
+        notes:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, leadId, serviceType, squareFootage, basePrice, totalPrice, status, createdAt, updatedAt]
+
+    CreateQuoteBody:
+      type: object
+      properties:
+        leadId:
+          type: integer
+        serviceType:
+          type: string
+        squareFootage:
+          type: number
+        crackSealingAddon:
+          type: number
+        travelFee:
+          type: number
+        notes:
+          type: string
+      required: [leadId, serviceType, squareFootage]
+
+    UpdateQuoteBody:
+      type: object
+      properties:
+        serviceType:
+          type: string
+        squareFootage:
+          type: number
+        crackSealingAddon:
+          type: number
+        travelFee:
+          type: number
+        totalPrice:
+          type: number
+        status:
+          type: string
+          enum: [draft, sent, approved, rejected, converted]
+        notes:
+          type: string
+
+    QuoteCalculateBody:
+      type: object
+      properties:
+        length:
+          type: number
+        width:
+          type: number
+        serviceType:
+          type: string
+        crackSealing:
+          type: boolean
+        commercial:
+          type: boolean
+        city:
+          type: string
+      required: [length, width, serviceType]
+
+    QuoteEstimate:
+      type: object
+      properties:
+        squareFootage:
+          type: number
+        minPrice:
+          type: number
+        maxPrice:
+          type: number
+        baseRate:
+          type: number
+        crackSealingAddon:
+          type: number
+        travelFee:
+          type: number
+        breakdown:
+          type: array
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+              amount:
+                type: number
+            required: [label, amount]
+      required: [squareFootage, minPrice, maxPrice, baseRate, breakdown]
+
+    # ── APPOINTMENT ──────────────────────────────────────────────────────────
+    Appointment:
+      type: object
+      properties:
+        id:
+          type: integer
+        leadId:
+          type: integer
+        leadName:
+          type: string
+        serviceType:
+          type: string
+        scheduledDate:
+          type: string
+        scheduledTime:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        status:
+          type: string
+          enum: [pending, confirmed, completed, cancelled, no_show]
+        notes:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, leadId, serviceType, scheduledDate, scheduledTime, address, city, status, createdAt, updatedAt]
+
+    CreateAppointmentBody:
+      type: object
+      properties:
+        leadId:
+          type: integer
+        serviceType:
+          type: string
+        scheduledDate:
+          type: string
+        scheduledTime:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        notes:
+          type: string
+      required: [leadId, serviceType, scheduledDate, scheduledTime, address, city]
+
+    UpdateAppointmentBody:
+      type: object
+      properties:
+        serviceType:
+          type: string
+        scheduledDate:
+          type: string
+        scheduledTime:
+          type: string
+        status:
+          type: string
+          enum: [pending, confirmed, completed, cancelled, no_show]
+        notes:
+          type: string
+
+    AvailabilitySlot:
+      type: object
+      properties:
+        date:
+          type: string
+        time:
+          type: string
+        available:
+          type: boolean
+      required: [date, time, available]
+
+    # ── JOB ──────────────────────────────────────────────────────────────────
+    Job:
+      type: object
+      properties:
+        id:
+          type: integer
+        leadId:
+          type: integer
+        leadName:
+          type: string
+        appointmentId:
+          type: integer
+        quoteId:
+          type: integer
+        serviceType:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        scheduledDate:
+          type: string
+        assignedTo:
+          type: string
+        status:
+          type: string
+          enum: [scheduled, in_progress, completed, invoiced, cancelled]
+        squareFootage:
+          type: number
+        totalPrice:
+          type: number
+        notes:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, leadId, serviceType, address, city, scheduledDate, status, createdAt, updatedAt]
+
+    CreateJobBody:
+      type: object
+      properties:
+        leadId:
+          type: integer
+        appointmentId:
+          type: integer
+        quoteId:
+          type: integer
+        serviceType:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        scheduledDate:
+          type: string
+        assignedTo:
+          type: string
+        squareFootage:
+          type: number
+        totalPrice:
+          type: number
+        notes:
+          type: string
+      required: [leadId, serviceType, address, city, scheduledDate]
+
+    UpdateJobBody:
+      type: object
+      properties:
+        serviceType:
+          type: string
+        scheduledDate:
+          type: string
+        assignedTo:
+          type: string
+        status:
+          type: string
+          enum: [scheduled, in_progress, completed, invoiced, cancelled]
+        squareFootage:
+          type: number
+        totalPrice:
+          type: number
+        notes:
+          type: string
+
+    # ── SERVICE ──────────────────────────────────────────────────────────────
+    Service:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        baseRatePerSqFt:
+          type: number
+        minPrice:
+          type: number
+        category:
+          type: string
+      required: [id, name, slug, description, baseRatePerSqFt, minPrice, category]
+
+    # ── MESSAGE ──────────────────────────────────────────────────────────────
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+        leadId:
+          type: integer
+        senderName:
+          type: string
+        senderType:
+          type: string
+          enum: [customer, staff, ai]
+        content:
+          type: string
+        createdAt:
+          type: string
+      required: [id, leadId, senderName, senderType, content, createdAt]
+
+    CreateMessageBody:
+      type: object
+      properties:
+        leadId:
+          type: integer
+        senderName:
+          type: string
+        senderType:
+          type: string
+          enum: [customer, staff, ai]
+        content:
+          type: string
+      required: [leadId, senderName, senderType, content]
+
+    # ── DASHBOARD ────────────────────────────────────────────────────────────
+    DashboardSummary:
+      type: object
+      properties:
+        totalLeads:
+          type: integer
+        newLeadsThisWeek:
+          type: integer
+        pendingQuotes:
+          type: integer
+        upcomingAppointments:
+          type: integer
+        activeJobs:
+          type: integer
+        completedJobsThisMonth:
+          type: integer
+        totalRevenueThisMonth:
+          type: number
+        conversionRate:
+          type: number
+      required: [totalLeads, newLeadsThisWeek, pendingQuotes, upcomingAppointments, activeJobs, completedJobsThisMonth, totalRevenueThisMonth, conversionRate]
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [lead, quote, appointment, job, message]
+        description:
+          type: string
+        relatedName:
+          type: string
+        createdAt:
+          type: string
+      required: [id, type, description, relatedName, createdAt]
+
+    RevenueByService:
+      type: object
+      properties:
+        serviceType:
+          type: string
+        revenue:
+          type: number
+        jobCount:
+          type: integer
+      required: [serviceType, revenue, jobCount]
+
+    # ── EMPLOYEE ──────────────────────────────────────────────────────────────
+    Employee:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
+          enum: [worker, manager]
+        phone:
+          type: string
+        email:
+          type: string
+        skills:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, on_leave]
+        hourlyRate:
+          type: number
+        pin:
+          type: string
+        notes:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, name, role, phone, email, status, hourlyRate, pin, createdAt, updatedAt]
+
+    CreateEmployeeBody:
+      type: object
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+          enum: [worker, manager]
+        phone:
+          type: string
+        email:
+          type: string
+        skills:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, on_leave]
+        hourlyRate:
+          type: number
+        pin:
+          type: string
+        notes:
+          type: string
+      required: [name, role, phone, email]
+
+    UpdateEmployeeBody:
+      type: object
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+          enum: [worker, manager]
+        phone:
+          type: string
+        email:
+          type: string
+        skills:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, on_leave]
+        hourlyRate:
+          type: number
+        pin:
+          type: string
+        notes:
+          type: string
+
+    # ── TIME ENTRY ────────────────────────────────────────────────────────────
+    TimeEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        employeeId:
+          type: integer
+        employeeName:
+          type: string
+        jobId:
+          type: integer
+        clockIn:
+          type: string
+        clockOut:
+          type: string
+        breakMinutes:
+          type: integer
+        status:
+          type: string
+          enum: [clocked_in, completed]
+        totalHours:
+          type: number
+        notes:
+          type: string
+        createdAt:
+          type: string
+      required: [id, employeeId, employeeName, breakMinutes, status, clockIn, createdAt]
+
+    ClockInBody:
+      type: object
+      properties:
+        employeeId:
+          type: integer
+        jobId:
+          type: integer
+        notes:
+          type: string
+      required: [employeeId]
+
+    ClockOutBody:
+      type: object
+      properties:
+        breakMinutes:
+          type: integer
+        notes:
+          type: string
+
+    WeeklySummary:
+      type: object
+      properties:
+        employeeId:
+          type: integer
+        employeeName:
+          type: string
+        weekStart:
+          type: string
+        totalHours:
+          type: number
+        regularHours:
+          type: number
+        overtimeHours:
+          type: number
+        entriesCount:
+          type: integer
+      required: [employeeId, employeeName, weekStart, totalHours, regularHours, overtimeHours, entriesCount]
+
+    # ── JOB ASSIGNMENT ────────────────────────────────────────────────────────
+    JobAssignment:
+      type: object
+      properties:
+        id:
+          type: integer
+        jobId:
+          type: integer
+        employeeId:
+          type: integer
+        employeeName:
+          type: string
+        role:
+          type: string
+          enum: [crew_lead, crew_member]
+        notes:
+          type: string
+        assignedAt:
+          type: string
+      required: [id, jobId, employeeId, employeeName, role, assignedAt]
+
+    CreateJobAssignmentBody:
+      type: object
+      properties:
+        jobId:
+          type: integer
+        employeeId:
+          type: integer
+        role:
+          type: string
+          enum: [crew_lead, crew_member]
+        notes:
+          type: string
+      required: [jobId, employeeId]
+
+    # ── EQUIPMENT ─────────────────────────────────────────────────────────────
+    EquipmentItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        status:
+          type: string
+          enum: [available, in_use, maintenance]
+        serialNumber:
+          type: string
+        assignedJobId:
+          type: integer
+        notes:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, name, category, status, createdAt, updatedAt]
+
+    CreateEquipmentBody:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        status:
+          type: string
+          enum: [available, in_use, maintenance]
+        serialNumber:
+          type: string
+        notes:
+          type: string
+      required: [name, category]
+
+    UpdateEquipmentBody:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        status:
+          type: string
+          enum: [available, in_use, maintenance]
+        serialNumber:
+          type: string
+        assignedJobId:
+          type: integer
+        notes:
+          type: string

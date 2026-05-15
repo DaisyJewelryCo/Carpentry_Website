@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "NH Sealcoat"
+version = "1.0.0"
+id = "artifacts/nhsealcoat"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24131
+
+[services.development]
+run = "pnpm --filter @workspace/nhsealcoat run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/nhsealcoat", "run", "build" ]
+publicDir = "artifacts/nhsealcoat/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24131"
+BASE_PATH = "/"
